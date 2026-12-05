@@ -108,6 +108,24 @@ Some examples of affected protocols, applications and technologies:
 - backup solutions;
 - QR-code-based certificates (digital signatures).
 
+### TLS
+
+PQC support is only available in TLS 1.3.
+
+#### Key exchange
+
+The key exchange is responsible for establishing a shared secret for protecting the TLS connections. It is important for data confidentiality. TLS implementations should negotiate PQC key exchange method if they are supported by both peers. The list of supported key exchange method is negotiated in the [TLS Supported Groups extension](https://www.iana.org/assignments/tls-parameters).
+
+| Name               | Type   | Traditional | PQC           | Status      |
+|--------------------|--------|-------------|---------------|-------------|
+| SecP256r1MLKEM768  | Hybrid | ECDH P-256  | MLKEM-768     | Deprecated  |
+| X25519MLKEM768     | Hybrid | ECDH X25519 | MLKEM-768     | OK          |
+| SecP384r1MLKEM1024 | Hybrid | ECDH P-384  | MLKEM-1024    | OK          |
+
+#### Authentication
+
+TODO
+
 ## PQC migration planning
 
 This section [PQC migration planning](https://www.ncsc.gov.uk/guidance/pqc-migration-timelines) into stages for application developers: inventory dependencies, prioritize work, adopt supported implementations, test, and roll out. Start the preparation stages even when a dependency cannot yet migrate
