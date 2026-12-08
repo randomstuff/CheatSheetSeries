@@ -81,7 +81,8 @@ Post-quantum signatures can be combined with a traditional signature in a [hybri
 
 - ECDSA P-384 with ML-DSA-65;
 - ECDSA P-384 with ML-DSA-87;
-- RSA-PSS with ML-DSA-65.
+- RSA-PSS with ML-DSA-65;
+- Ed448 with ML-DSA-87.
 
 ## Affected Applications and Protocols
 
@@ -100,6 +101,47 @@ Examples of affected protocols, applications and technologies:
 - WebAuthn, FIDO2, passkeys (digital signatures);
 - backup solutions;
 - QR-code-based certificates (digital signatures).
+
+### TLS
+
+Three different parts are impacted in TLS:
+
+- key exchange;
+- Encrypted Client Hello (ECH);
+- authentication (both server authentication and client authentication);
+
+PQC support is only available in TLS 1.3.
+
+#### Key exchange
+
+The key exchange establishes shared secrets protecting the TLS session. Supporting a PQC key exchange is a priority because the lack of PQC in the key exchange exposes to HNDL.
+
+Support for hybrid key exchanges is available in many up-to-date TLS implementations. In practice, upgrading the TLS implementations may be sufficient to enable PQC key exchange through TLS negotiations, provided that both implementation share a common PQC key exchange mechanism, and that they have not been disabled.
+
+The following hybrid PQC TLS key exchanges are consistent with this series' curve policy.
+
+| Name               | Type   | Traditional | PQC           |
+|--------------------|--------| ------------|---------------|
+| X25519MLKEM768     | Hybrid | ECDH X25519 | MLKEM-768     |
+| SecP384r1MLKEM1024 | Hybrid | ECDH P-384  | MLKEM-1024    |
+
+Any reverse proxies, WAFs, load balancers and TLS-intercepting proxies need to be updated as well. Otherwise, TLS sessions handled by these components will not support PQC.
+
+#### Encrypted Client Hello
+
+Encrypted Client Hello (ECH) encrypts the Client Hello message, protecting in particular the server name and protocol name. A lack of PQC support in ECH exposes server name and protocol name to HNDL attacks.
+
+Support for hybrid PQC key exchange in TLS 1.3 does imply PQC protection for ECH.
+
+Migrating ECH to PQC is not ready yet for general interoperable deployment. The PQC [HPKE KEMs](https://www.iana.org/assignments/hpke#hpke-kdf-ids) have not yet reached final standardization.
+
+#### Authentication
+
+TLS uses signatures for server authentication and, when used, for client authentication. These signatures are both for authenticating the TLS handshake and for authenticating the associated certificates (PKI).
+
+The authentication is not vulnerable to HNDL attacks so the migration is less urgent.
+
+Migrating TLS authentication to PQC is not ready yet for general interoperable deployment.
 
 ## PQC Migration Planning
 
